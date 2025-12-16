@@ -2,7 +2,7 @@
 
 > **基于 AI 大模型和传统八字命理，将人生运势以 K 线图形式可视化展现。**
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/5lin/lifekline)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/curionox/lifekline)
 
 ---
 
@@ -32,7 +32,7 @@
 
 点击下方按钮一键部署到 Vercel：
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/YOUR_USERNAME/lifekline)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/curionox/lifekline)
 
 ### 本地运行
 
