@@ -1,20 +1,27 @@
-
-import React, { useState, useMemo } from 'react';
-import LifeKLineChart from './components/LifeKLineChart';
-import AnalysisResult from './components/AnalysisResult';
-import ImportDataMode from './components/ImportDataMode';
-import { LifeDestinyResult } from './types';
-import { Sparkles, AlertCircle, Download, Printer, Trophy, FileDown, FileUp } from 'lucide-react';
+import React, { useState, useMemo } from "react";
+import LifeKLineChart from "./components/LifeKLineChart";
+import AnalysisResult from "./components/AnalysisResult";
+import ImportDataMode from "./components/ImportDataMode";
+import { LifeDestinyResult } from "./types";
+import {
+  Sparkles,
+  AlertCircle,
+  Download,
+  Printer,
+  Trophy,
+  FileDown,
+  FileUp,
+} from "lucide-react";
 
 const App: React.FC = () => {
   const [result, setResult] = useState<LifeDestinyResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [userName, setUserName] = useState<string>('');
+  const [userName, setUserName] = useState<string>("");
 
   // 处理导入数据
   const handleDataImport = (data: LifeDestinyResult) => {
     setResult(data);
-    setUserName('');
+    setUserName("");
     setError(null);
   };
 
@@ -40,16 +47,18 @@ const App: React.FC = () => {
       healthScore: result.analysis.healthScore,
       family: result.analysis.family,
       familyScore: result.analysis.familyScore,
-      crypto: result.analysis.crypto,
-      cryptoScore: result.analysis.cryptoScore,
-      cryptoYear: result.analysis.cryptoYear,
-      cryptoStyle: result.analysis.cryptoStyle,
+      key: result.analysis.key,
+      keyScore: result.analysis.keyScore,
+      keyYear: result.analysis.keyYear,
+      keyStyle: result.analysis.keyStyle,
       chartPoints: result.chartData,
     };
 
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+      type: "application/json",
+    });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
     a.download = `命理分析_${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
@@ -70,7 +79,7 @@ const App: React.FC = () => {
         const data = JSON.parse(content);
 
         if (!data.chartPoints || !Array.isArray(data.chartPoints)) {
-          throw new Error('无效的数据格式：缺少 chartPoints');
+          throw new Error("无效的数据格式：缺少 chartPoints");
         }
 
         const importedResult: LifeDestinyResult = {
@@ -93,22 +102,22 @@ const App: React.FC = () => {
             healthScore: data.healthScore || 5,
             family: data.family || "无",
             familyScore: data.familyScore || 5,
-            crypto: data.crypto || "暂无交易分析",
-            cryptoScore: data.cryptoScore || 5,
-            cryptoYear: data.cryptoYear || "待定",
-            cryptoStyle: data.cryptoStyle || "现货定投",
+            key: data.key || data.crypto || "暂无机遇分析",
+            keyScore: data.keyScore || data.cryptoScore || 5,
+            keyYear: data.keyYear || data.cryptoYear || "待定",
+            keyStyle: data.keyStyle || data.cryptoStyle || "稳健发展",
           },
         };
 
         setResult(importedResult);
         setError(null);
-      } catch (err: any) {
-        setError(`文件解析失败：${err.message}`);
+      } catch (err: unknown) {
+        setError(`文件解析失败：${(err as Error).message}`);
       }
     };
     reader.readAsText(file);
     // 重置 input 以便可以再次选择同一文件
-    event.target.value = '';
+    event.target.value = "";
   };
 
   const handlePrint = () => {
@@ -120,42 +129,57 @@ const App: React.FC = () => {
 
     // 获取当前精确时间 (到秒)
     const now = new Date();
-    const timeString = now.toLocaleString('zh-CN', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false
+    const timeString = now.toLocaleString("zh-CN", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
     });
 
     // 1. 获取图表 SVG (Recharts 生成的是 SVG)
-    const chartContainer = document.querySelector('.recharts-surface');
+    const chartContainer = document.querySelector(".recharts-surface");
     // 如果找不到 chart，给一个提示文本
-    const chartSvg = chartContainer ? chartContainer.outerHTML : '<div style="padding:20px;text-align:center;">图表导出失败，请截图保存</div>';
+    const chartSvg = chartContainer
+      ? chartContainer.outerHTML
+      : '<div style="padding:20px;text-align:center;">图表导出失败，请截图保存</div>';
 
     // 2. 获取命理分析部分的 HTML
-    const analysisContainer = document.getElementById('analysis-result-container');
-    const analysisHtml = analysisContainer ? analysisContainer.innerHTML : '';
+    const analysisContainer = document.getElementById(
+      "analysis-result-container"
+    );
+    const analysisHtml = analysisContainer ? analysisContainer.innerHTML : "";
 
     // 3. 生成流年详批表格 (替代交互式的 Tooltip)
     // 根据分数判断颜色
-    const tableRows = result.chartData.map(item => {
-      const scoreColor = item.close >= item.open ? 'text-green-600' : 'text-red-600';
-      const trendIcon = item.close >= item.open ? '▲' : '▼';
-      return `
+    const tableRows = result.chartData
+      .map((item) => {
+        const scoreColor =
+          item.close >= item.open ? "text-green-600" : "text-red-600";
+        const trendIcon = item.close >= item.open ? "▲" : "▼";
+        return `
         <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-          <td class="p-3 border-r border-gray-100 text-center font-mono">${item.age}岁</td>
-          <td class="p-3 border-r border-gray-100 text-center font-bold">${item.year} ${item.ganZhi}</td>
-          <td class="p-3 border-r border-gray-100 text-center text-sm">${item.daYun || '-'}</td>
+          <td class="p-3 border-r border-gray-100 text-center font-mono">${
+            item.age
+          }岁</td>
+          <td class="p-3 border-r border-gray-100 text-center font-bold">${
+            item.year
+          } ${item.ganZhi}</td>
+          <td class="p-3 border-r border-gray-100 text-center text-sm">${
+            item.daYun || "-"
+          }</td>
           <td class="p-3 border-r border-gray-100 text-center font-bold ${scoreColor}">
             ${item.score} <span class="text-xs">${trendIcon}</span>
           </td>
-          <td class="p-3 text-sm text-gray-700 text-justify leading-relaxed">${item.reason}</td>
+          <td class="p-3 text-sm text-gray-700 text-justify leading-relaxed">${
+            item.reason
+          }</td>
         </tr>
       `;
-    }).join('');
+      })
+      .join("");
 
     const detailedTableHtml = `
       <div class="mt-12 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
@@ -190,7 +214,7 @@ const App: React.FC = () => {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${userName || '用户'} - 人生K线命理报告</title>
+  <title>${userName || "用户"} - 人生K线命理报告</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Inter:wght@400;600&display=swap');
@@ -205,7 +229,9 @@ const App: React.FC = () => {
     
     <!-- Header -->
     <div class="text-center border-b border-gray-200 pb-8">
-      <h1 class="text-4xl font-bold font-serif-sc text-gray-900 mb-2">${userName ? userName + '的' : ''}人生K线命理报告</h1>
+      <h1 class="text-4xl font-bold font-serif-sc text-gray-900 mb-2">${
+        userName ? userName + "的" : ""
+      }人生K线命理报告</h1>
       <p class="text-gray-500 text-sm">生成时间：${timeString}</p>
     </div>
 
@@ -241,11 +267,13 @@ const App: React.FC = () => {
     `;
 
     // 5. 触发下载
-    const blob = new Blob([fullHtml], { type: 'text/html' });
+    const blob = new Blob([fullHtml], { type: "text/html" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = `${userName || 'User'}_Life_Kline_Report_${now.getTime()}.html`;
+    a.download = `${
+      userName || "User"
+    }_Life_Kline_Report_${now.getTime()}.html`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -255,7 +283,9 @@ const App: React.FC = () => {
   // 计算人生巅峰
   const peakYearItem = useMemo(() => {
     if (!result || !result.chartData.length) return null;
-    return result.chartData.reduce((prev, current) => (prev.high > current.high) ? prev : current);
+    return result.chartData.reduce((prev, current) =>
+      prev.high > current.high ? prev : current
+    );
   }, [result]);
 
   return (
@@ -268,8 +298,12 @@ const App: React.FC = () => {
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-serif-sc font-bold text-gray-900 tracking-wide">人生K线</h1>
-              <p className="text-xs text-gray-500 uppercase tracking-widest">Life Destiny K-Line</p>
+              <h1 className="text-2xl font-serif-sc font-bold text-gray-900 tracking-wide">
+                人生K线
+              </h1>
+              <p className="text-xs text-gray-500 uppercase tracking-widest">
+                Life Destiny K-Line
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-2 text-sm text-gray-500 font-medium bg-gray-100 px-3 py-1.5 rounded-full">
@@ -281,7 +315,6 @@ const App: React.FC = () => {
 
       {/* Main Content */}
       <main className="w-full max-w-7xl mx-auto px-4 py-8 md:py-12 flex flex-col gap-12">
-
         {/* If no result, show intro and form */}
         {!result && (
           <div className="flex flex-col items-center justify-center min-h-[60vh] gap-8 animate-fade-in">
@@ -291,7 +324,8 @@ const App: React.FC = () => {
                 <span className="text-indigo-600">预见人生轨迹</span>
               </h2>
               <p className="text-gray-600 text-lg leading-relaxed mb-6">
-                结合<strong>传统八字命理</strong>与<strong>金融可视化技术</strong>，
+                结合<strong>传统八字命理</strong>与
+                <strong>金融可视化技术</strong>，
                 将您的一生运势绘制成类似股票行情的K线图。
               </p>
 
@@ -300,15 +334,36 @@ const App: React.FC = () => {
                 <h3 className="font-bold text-indigo-800 mb-2">📝 使用方法</h3>
                 <ol className="text-sm text-gray-600 space-y-1 list-decimal list-inside">
                   <li>填写八字信息，生成专属提示词</li>
-                  <li>复制提示词到任意 AI（ChatGPT、Claude、Gemini 等）</li>
+                  <li>复制提示词到 z.ai 或 Gemini</li>
                   <li>将 AI 返回的 JSON 数据粘贴回来</li>
                 </ol>
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="text-gray-500">快捷进入：</span>
+                  <a
+                    href="https://gemini.google.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2 py-1 rounded bg-white border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 text-indigo-700"
+                  >
+                    Gemini
+                  </a>
+                  <a
+                    href="https://z.ai/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2 py-1 rounded bg-white border border-gray-200 hover:bg-indigo-50 hover:border-indigo-200 text-indigo-700"
+                  >
+                    z.ai
+                  </a>
+                </div>
               </div>
 
               {/* 快速导入 JSON 文件 */}
               <label className="flex items-center gap-3 px-6 py-3 bg-white border-2 border-dashed border-emerald-300 rounded-xl cursor-pointer hover:border-emerald-500 hover:bg-emerald-50 transition-all group mb-4">
                 <FileUp className="w-6 h-6 text-emerald-500 group-hover:text-emerald-600" />
-                <span className="text-base font-medium text-gray-600 group-hover:text-emerald-700">已有 JSON 文件？点击直接导入</span>
+                <span className="text-base font-medium text-gray-600 group-hover:text-emerald-700">
+                  已有 JSON 文件？点击直接导入
+                </span>
                 <input
                   type="file"
                   accept=".json"
@@ -333,10 +388,9 @@ const App: React.FC = () => {
         {/* Results View */}
         {result && (
           <div className="animate-fade-in space-y-12">
-
             <div className="flex flex-col md:flex-row justify-between items-end md:items-center border-b border-gray-200 pb-4 gap-4">
               <h2 className="text-2xl font-bold font-serif-sc text-gray-800">
-                {userName ? `${userName}的` : ''}命盘分析报告
+                {userName ? `${userName}的` : ""}命盘分析报告
               </h2>
 
               <div className="flex flex-wrap gap-3 no-print">
@@ -380,15 +434,22 @@ const App: React.FC = () => {
                 {peakYearItem && (
                   <p className="text-sm font-bold text-indigo-800 bg-indigo-50 border border-indigo-100 rounded px-2 py-1 inline-flex items-center gap-2 self-start mt-1">
                     <Trophy className="w-3 h-3 text-amber-500" />
-                    人生巅峰年份：{peakYearItem.year}年 ({peakYearItem.ganZhi}) - {peakYearItem.age}岁，评分 <span className="text-amber-600 text-lg">{peakYearItem.high}</span>
+                    人生巅峰年份：{peakYearItem.year}年 ({peakYearItem.ganZhi})
+                    - {peakYearItem.age}岁，评分{" "}
+                    <span className="text-amber-600 text-lg">
+                      {peakYearItem.high}
+                    </span>
                   </p>
                 )}
               </div>
 
               <p className="text-sm text-gray-500 mb-2 no-print">
-                <span className="text-green-600 font-bold">绿色K线</span> 代表运势上涨（吉），
-                <span className="text-red-600 font-bold">红色K线</span> 代表运势下跌（凶）。
-                <span className="text-red-500 font-bold">★</span> 标记为全盘最高运势点。
+                <span className="text-green-600 font-bold">绿色K线</span>{" "}
+                代表运势上涨（吉），
+                <span className="text-red-600 font-bold">红色K线</span>{" "}
+                代表运势下跌（凶）。
+                <span className="text-red-500 font-bold">★</span>{" "}
+                标记为全盘最高运势点。
               </p>
               <LifeKLineChart data={result.chartData} />
             </section>
@@ -403,25 +464,50 @@ const App: React.FC = () => {
             <div className="hidden print:block mt-8 break-before-page">
               <div className="p-4 border-b border-gray-100 bg-gray-50 flex items-center gap-2 mb-4">
                 <div className="w-1 h-5 bg-indigo-600 rounded-full"></div>
-                <h3 className="text-xl font-bold text-gray-800 font-serif-sc">流年详批全表</h3>
+                <h3 className="text-xl font-bold text-gray-800 font-serif-sc">
+                  流年详批全表
+                </h3>
               </div>
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr className="bg-gray-100 text-gray-600 font-bold uppercase tracking-wider">
-                    <th className="p-2 border border-gray-200 text-center w-16">年龄</th>
-                    <th className="p-2 border border-gray-200 text-center w-24">流年</th>
-                    <th className="p-2 border border-gray-200 text-center w-24">大运</th>
-                    <th className="p-2 border border-gray-200 text-center w-16">评分</th>
+                    <th className="p-2 border border-gray-200 text-center w-16">
+                      年龄
+                    </th>
+                    <th className="p-2 border border-gray-200 text-center w-24">
+                      流年
+                    </th>
+                    <th className="p-2 border border-gray-200 text-center w-24">
+                      大运
+                    </th>
+                    <th className="p-2 border border-gray-200 text-center w-16">
+                      评分
+                    </th>
                     <th className="p-2 border border-gray-200">运势批断</th>
                   </tr>
                 </thead>
                 <tbody>
                   {result.chartData.map((item) => (
-                    <tr key={item.age} className="border-b border-gray-100 break-inside-avoid">
-                      <td className="p-2 border border-gray-100 text-center font-mono">{item.age}</td>
-                      <td className="p-2 border border-gray-100 text-center font-bold">{item.year} {item.ganZhi}</td>
-                      <td className="p-2 border border-gray-100 text-center">{item.daYun || '-'}</td>
-                      <td className={`p-2 border border-gray-100 text-center font-bold ${item.close >= item.open ? 'text-green-600' : 'text-red-600'}`}>
+                    <tr
+                      key={item.age}
+                      className="border-b border-gray-100 break-inside-avoid"
+                    >
+                      <td className="p-2 border border-gray-100 text-center font-mono">
+                        {item.age}
+                      </td>
+                      <td className="p-2 border border-gray-100 text-center font-bold">
+                        {item.year} {item.ganZhi}
+                      </td>
+                      <td className="p-2 border border-gray-100 text-center">
+                        {item.daYun || "-"}
+                      </td>
+                      <td
+                        className={`p-2 border border-gray-100 text-center font-bold ${
+                          item.close >= item.open
+                            ? "text-green-600"
+                            : "text-red-600"
+                        }`}
+                      >
                         {item.score}
                       </td>
                       <td className="p-2 border border-gray-100 text-gray-700 text-justify text-xs leading-relaxed">
@@ -443,7 +529,10 @@ const App: React.FC = () => {
       {/* Footer */}
       <footer className="w-full bg-gray-900 text-gray-400 py-8 mt-auto no-print">
         <div className="max-w-7xl mx-auto px-4 text-center text-sm">
-          <p>&copy; {new Date().getFullYear()} 人生K线 | 仅供娱乐与文化研究，请勿迷信</p>
+          <p>
+            &copy; {new Date().getFullYear()} 人生K线 |
+            仅供娱乐与文化研究，请勿迷信
+          </p>
         </div>
       </footer>
     </div>

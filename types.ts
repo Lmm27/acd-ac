@@ -1,22 +1,21 @@
-
 export enum Gender {
-  MALE = 'Male',
-  FEMALE = 'Female',
+  MALE = "Male",
+  FEMALE = "Female",
 }
 
 export interface UserInput {
   name?: string;
   gender: Gender;
-  birthYear: string;   // 出生年份 (如 1990)
-  yearPillar: string;  // 年柱
+  birthYear: string; // 出生年份 (如 1990)
+  yearPillar: string; // 年柱
   monthPillar: string; // 月柱
-  dayPillar: string;   // 日柱
-  hourPillar: string;  // 时柱
-  startAge: string;    // 起运年龄 (虚岁) - Changed to string to handle input field state easily, parse later
-  firstDaYun: string;  // 第一步大运干支
-  
+  dayPillar: string; // 日柱
+  hourPillar: string; // 时柱
+  startAge: string; // 起运年龄 (虚岁) - Changed to string to handle input field state easily, parse later
+  firstDaYun: string; // 第一步大运干支
+
   // New API Configuration Fields
-  modelName: string;   // 使用的模型名称
+  modelName: string; // 使用的模型名称
   apiBaseUrl: string;
   apiKey: string;
 }
@@ -38,33 +37,33 @@ export interface AnalysisData {
   bazi: string[]; // [Year, Month, Day, Hour] pillars
   summary: string;
   summaryScore: number; // 0-10
-  
-  personality: string;      // 性格分析
+
+  personality: string; // 性格分析
   personalityScore: number; // 0-10
-  
+
   industry: string;
   industryScore: number; // 0-10
 
-  fengShui: string;       // 发展风水 (New)
-  fengShuiScore: number;  // 0-10 (New)
-  
+  fengShui: string; // 发展风水 (New)
+  fengShuiScore: number; // 0-10 (New)
+
   wealth: string;
   wealthScore: number; // 0-10
-  
+
   marriage: string;
   marriageScore: number; // 0-10
-  
+
   health: string;
   healthScore: number; // 0-10
-  
+
   family: string;
   familyScore: number; // 0-10
 
-  // Crypto / Web3 Specifics
-  crypto: string;       // 币圈交易分析
-  cryptoScore: number;  // 投机运势评分
-  cryptoYear: string;   // 暴富流年 (e.g., 2025 乙巳)
-  cryptoStyle: string;  // 适合流派 (现货/合约/链上Alpha)
+  // Important Opportunities
+  key: string; // 重要人生机遇分析
+  keyScore: number; // 机遇运势评分
+  keyYear: string; // 关键机遇年份 (e.g., 2025 乙巳)
+  keyStyle: string; // 适合风格 (稳健/激进/长线)
 }
 
 export interface LifeDestinyResult {

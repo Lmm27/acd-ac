@@ -1,32 +1,33 @@
-
 import { UserInput, LifeDestinyResult, Gender } from "../types";
 import { BAZI_SYSTEM_INSTRUCTION } from "../constants";
 
 // Helper to determine stem polarity
-const getStemPolarity = (pillar: string): 'YANG' | 'YIN' => {
-  if (!pillar) return 'YANG'; // default
+const getStemPolarity = (pillar: string): "YANG" | "YIN" => {
+  if (!pillar) return "YANG"; // default
   const firstChar = pillar.trim().charAt(0);
-  const yangStems = ['甲', '丙', '戊', '庚', '壬'];
-  const yinStems = ['乙', '丁', '己', '辛', '癸'];
+  const yangStems = ["甲", "丙", "戊", "庚", "壬"];
+  const yinStems = ["乙", "丁", "己", "辛", "癸"];
 
-  if (yangStems.includes(firstChar)) return 'YANG';
-  if (yinStems.includes(firstChar)) return 'YIN';
-  return 'YANG'; // fallback
+  if (yangStems.includes(firstChar)) return "YANG";
+  if (yinStems.includes(firstChar)) return "YIN";
+  return "YANG"; // fallback
 };
 
-export const generateLifeAnalysis = async (input: UserInput): Promise<LifeDestinyResult> => {
-
+export const generateLifeAnalysis = async (
+  input: UserInput
+): Promise<LifeDestinyResult> => {
   const { apiKey, apiBaseUrl, modelName } = input;
 
   // FIX: Trim whitespace which causes header errors if copied with newlines
   const cleanApiKey = apiKey ? apiKey.trim() : "";
   const cleanBaseUrl = apiBaseUrl ? apiBaseUrl.trim().replace(/\/+$/, "") : "";
-  const targetModel = modelName && modelName.trim() ? modelName.trim() : "gemini-3-pro-preview";
+  const targetModel =
+    modelName && modelName.trim() ? modelName.trim() : "gemini-3-pro-preview";
 
   // 本地演示模式：当 API Key 为 'demo' 时，使用预生成的本地数据
-  if (cleanApiKey.toLowerCase() === 'demo') {
-    console.log('🎯 使用本地演示模式');
-    const mockData = await fetch('/mock-data.json').then(r => r.json());
+  if (cleanApiKey.toLowerCase() === "demo") {
+    console.log("🎯 使用本地演示模式");
+    const mockData = await fetch("/mock-data.json").then((r) => r.json());
     return {
       chartData: mockData.chartPoints,
       analysis: {
@@ -47,29 +48,34 @@ export const generateLifeAnalysis = async (input: UserInput): Promise<LifeDestin
         healthScore: mockData.healthScore || 5,
         family: mockData.family || "无",
         familyScore: mockData.familyScore || 5,
-        crypto: mockData.crypto || "暂无交易分析",
-        cryptoScore: mockData.cryptoScore || 5,
-        cryptoYear: mockData.cryptoYear || "待定",
-        cryptoStyle: mockData.cryptoStyle || "现货定投",
+        key: mockData.key || mockData.crypto || "暂无机遇分析",
+        keyScore: mockData.keyScore || mockData.cryptoScore || 5,
+        keyYear: mockData.keyYear || mockData.cryptoYear || "待定",
+        keyStyle: mockData.keyStyle || mockData.cryptoStyle || "稳健发展",
       },
     };
   }
 
   if (!cleanApiKey) {
-    throw new Error("请在表单中填写有效的 API Key（输入 'demo' 可使用本地演示模式）");
+    throw new Error(
+      "请在表单中填写有效的 API Key（输入 'demo' 可使用本地演示模式）"
+    );
   }
 
   // Check for non-ASCII characters to prevent obscure 'Failed to construct Request' errors
   // If user accidentally pastes Chinese characters or emojis in the API key field
+  // eslint-disable-next-line no-control-regex
   if (/[^\x00-\x7F]/.test(cleanApiKey)) {
-    throw new Error("API Key 包含非法字符（如中文或全角符号），请检查输入是否正确。");
+    throw new Error(
+      "API Key 包含非法字符（如中文或全角符号），请检查输入是否正确。"
+    );
   }
 
   if (!cleanBaseUrl) {
     throw new Error("请在表单中填写有效的 API Base URL");
   }
 
-  const genderStr = input.gender === Gender.MALE ? '男 (乾造)' : '女 (坤造)';
+  const genderStr = input.gender === Gender.MALE ? "男 (乾造)" : "女 (坤造)";
   const startAgeInt = parseInt(input.startAge) || 1;
 
   // Calculate Da Yun Direction accurately
@@ -77,12 +83,12 @@ export const generateLifeAnalysis = async (input: UserInput): Promise<LifeDestin
   let isForward = false;
 
   if (input.gender === Gender.MALE) {
-    isForward = yearStemPolarity === 'YANG';
+    isForward = yearStemPolarity === "YANG";
   } else {
-    isForward = yearStemPolarity === 'YIN';
+    isForward = yearStemPolarity === "YIN";
   }
 
-  const daYunDirectionStr = isForward ? '顺行 (Forward)' : '逆行 (Backward)';
+  const daYunDirectionStr = isForward ? "顺行 (Forward)" : "逆行 (Backward)";
 
   const directionExample = isForward
     ? "例如：第一步是【戊申】，第二步则是【己酉】（顺排）"
@@ -97,7 +103,9 @@ export const generateLifeAnalysis = async (input: UserInput): Promise<LifeDestin
     出生年份：${input.birthYear}年 (阳历)
     
     【八字四柱】
-    年柱：${input.yearPillar} (天干属性：${yearStemPolarity === 'YANG' ? '阳' : '阴'})
+    年柱：${input.yearPillar} (天干属性：${
+    yearStemPolarity === "YANG" ? "阳" : "阴"
+  })
     月柱：${input.monthPillar}
     日柱：${input.dayPillar}
     时柱：${input.hourPillar}
@@ -115,7 +123,9 @@ export const generateLifeAnalysis = async (input: UserInput): Promise<LifeDestin
        ${directionExample}
     3. **填充 JSON**：
        - Age 1 到 ${startAgeInt - 1}: daYun = "童限"
-       - Age ${startAgeInt} 到 ${startAgeInt + 9}: daYun = [第1步大运: ${input.firstDaYun}]
+       - Age ${startAgeInt} 到 ${startAgeInt + 9}: daYun = [第1步大运: ${
+    input.firstDaYun
+  }]
        - Age ${startAgeInt + 10} 到 ${startAgeInt + 19}: daYun = [第2步大运]
        - Age ${startAgeInt + 20} 到 ${startAgeInt + 29}: daYun = [第3步大运]
        - ...以此类推直到 100 岁。
@@ -128,27 +138,32 @@ export const generateLifeAnalysis = async (input: UserInput): Promise<LifeDestin
     1. 确认格局与喜忌。
     2. 生成 **1-100 岁 (虚岁)** 的人生流年K线数据。
     3. 在 \`reason\` 字段中提供流年详批。
-    4. 生成带评分的命理分析报告（包含性格分析、币圈交易分析、发展风水分析）。
+    4. 生成带评分的命理分析报告（包含性格分析、重要人生机遇分析、发展风水分析）。
     
     请严格按照系统指令生成 JSON 数据。
   `;
 
   try {
     const response = await fetch(`${cleanBaseUrl}/chat/completions`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${cleanApiKey}`
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${cleanApiKey}`,
       },
       body: JSON.stringify({
         model: targetModel,
         messages: [
-          { role: "system", content: BAZI_SYSTEM_INSTRUCTION + "\n\n请务必只返回纯JSON格式数据，不要包含任何markdown代码块标记。" },
-          { role: "user", content: userPrompt }
+          {
+            role: "system",
+            content:
+              BAZI_SYSTEM_INSTRUCTION +
+              "\n\n请务必只返回纯JSON格式数据，不要包含任何markdown代码块标记。",
+          },
+          { role: "user", content: userPrompt },
         ],
         temperature: 0.7,
-        max_tokens: 30000
-      })
+        max_tokens: 30000,
+      }),
     });
 
     if (!response.ok) {
@@ -172,8 +187,8 @@ export const generateLifeAnalysis = async (input: UserInput): Promise<LifeDestin
       jsonContent = jsonMatch[1].trim();
     } else {
       // 如果没有代码块，尝试找到 JSON 对象
-      const jsonStartIndex = content.indexOf('{');
-      const jsonEndIndex = content.lastIndexOf('}');
+      const jsonStartIndex = content.indexOf("{");
+      const jsonEndIndex = content.lastIndexOf("}");
       if (jsonStartIndex !== -1 && jsonEndIndex !== -1) {
         jsonContent = content.substring(jsonStartIndex, jsonEndIndex + 1);
       }
@@ -207,11 +222,10 @@ export const generateLifeAnalysis = async (input: UserInput): Promise<LifeDestin
         healthScore: data.healthScore || 5,
         family: data.family || "无",
         familyScore: data.familyScore || 5,
-        // Crypto Fields
-        crypto: data.crypto || "暂无交易分析",
-        cryptoScore: data.cryptoScore || 5,
-        cryptoYear: data.cryptoYear || "待定",
-        cryptoStyle: data.cryptoStyle || "现货定投",
+        key: data.key || data.crypto || "暂无机遇分析",
+        keyScore: data.keyScore || data.cryptoScore || 5,
+        keyYear: data.keyYear || data.cryptoYear || "待定",
+        keyStyle: data.keyStyle || data.cryptoStyle || "稳健发展",
       },
     };
   } catch (error) {
